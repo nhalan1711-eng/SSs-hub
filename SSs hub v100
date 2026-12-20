@@ -1,4 +1,35 @@
+--[[
+	SSS Hub V100
+	Dùng trong map riêng để quay video thử thách.
 
+	V100: làm đẹp động toàn bộ (nút rê chuột/bấm, mục trong tab hiện lần lượt, thông báo trượt mờ, viền cầu vồng, nút nổi nhịp đập, tiêu đề ánh kim) + tab Tiện Ích (tiêu đề video, đếm ngược 3-2-1, mốc thời gian, bảng thông tin, tăng FPS, chống AFK, cỡ giao diện, rejoin).
+	V4.3: thêm tab "Mọi Người Thấy" (lơ lửng, nhảy theo nhạc, đi theo hình, dash, chat nhanh...) và tab "Hiệu Ứng+" (viền sáng, mưa/tuyết, bộ lọc, camera quay...).
+	V4.2: sửa lỗi script không chạy (vượt giới hạn 200 biến local của Luau).
+	V4.1: tab 18+ (Cấm) hiện mèo + chữ dọa giả rồi tự kick (chỉ là hiệu ứng).
+	V4.0: màn hình mở đầu chạy code xanh kiểu hacker (chỉ trang trí, bấm để bỏ qua).
+	V3.9: nhóm "Mọi người đều thấy" (tự động nhảy, lướt vòng tròn, lắc lư).
+	V3.8: tab Hiệu Ứng FE (animation siêu tốc, lộn nhào, trọng lực, hóa ma, đầu to, disco, camera nhún theo nhạc, pháo giấy, mưa emoji, chữ trên đầu).
+	V3.7: đa ngôn ngữ (32 thứ tiếng) trong Cài Đặt > Ngôn ngữ, tự nhớ lựa chọn.
+	V3.6: thêm các chức năng từ Dua2dev Hub viết lại bên trong Hub (Nhìn trong bóng tối, Xóa sương mù,
+	Đứng trên không, Xray, ESP NPC, Gom NPC, Tương tác nhanh, Theo dõi, Dịch chuyển, Dụng cụ TP, Nhân đôi dụng cụ, viền Hub).
+	V3.5: vá lỗi Thân Cầu Vồng tô nhầm đồ cầm tay, hết spam thông báo khi xóa Hub (R6),
+	kéo thả không rò kết nối, nút Xóa Hub luôn bấm được. Mới: Xuyên tường, Nhảy vô hạn,
+	Checkpoint (F7 lưu / F8 quay lại), Dải điện ảnh, Làm mờ nền (DoF), Hiện FPS, phím tắt F6 cho đồng hồ.
+
+	Cập nhật so với V2:
+	- Kéo thả tự viết (chuột + cảm ứng), thay cho Draggable đã lỗi thời
+	- Vật phẩm Backpack Mèo không còn mất khi chết / hồi sinh
+	- Ảnh cho Skybox, Decal, Aura, Tool dùng rbxassetid (ảnh giao diện vẫn dùng rbxthumb)
+	- Quản lý kết nối tập trung (Maid), không còn rò sự kiện
+	- Thông báo xếp chồng, phím tắt ẩn/hiện Hub (RightShift)
+	- Mới: tab Backpack, tab Quay Phim, Đồng hồ thử thách, Trail, Thân cầu vồng,
+	  Đổi kích cỡ nhân vật, Xoay nhân vật, FOV camera, Ẩn UI Roblox,
+	  Đèn Pin, Pháo Hoa, thêm Shader / Aura / chỉnh giờ trong ngày
+]]
+
+-----------------------------------------
+-- 0. DỊCH VỤ, CẤU HÌNH, TIỆN ÍCH
+-----------------------------------------
 local TweenService = game:GetService("TweenService")
 local Players = game:GetService("Players")
 local TextChatService = game:GetService("TextChatService")
@@ -14,7 +45,7 @@ local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 local Config = {
 	HubName = "SSS Hub",
 	Version = "V100",
-	Intro = true, -- màn hình mở đầu chạy code xanh (chỉ để trang trí). Đặt false để tắt
+	Intro = true, -- màn hình chờ hacker (mưa ma trận, code xanh, ACCESS GRANTED) (chỉ để trang trí). Đặt false để tắt
 	ToggleKey = Enum.KeyCode.RightShift,
 	-- Ảnh cho giao diện (ImageLabel / ImageButton)
 	GuiImage = "rbxthumb://type=Asset&id=98790516710402&w=420&h=420",
@@ -113,6 +144,9 @@ local function MakeDraggable(handle, target)
 	return function() return moved end, conn
 end
 
+-----------------------------------------
+-- 1. SCREENGUI + THÔNG BÁO
+-----------------------------------------
 local ScreenGui = New("ScreenGui", {
 	Name = "SSSHub_V3",
 	ResetOnSpawn = false,
@@ -163,6 +197,9 @@ local function Notify(text)
 	end)
 end
 
+-----------------------------------------
+-- 2. NÚT NỔI + KHUNG CHÍNH
+-----------------------------------------
 local FloatingBtn = New("ImageButton", {
 	Name = "FloatingBtn",
 	Position = UDim2.new(0, 20, 0.5, -25),
@@ -236,7 +273,11 @@ end
 
 local CloseBtn = CreateTopBtn("X", -10, Color3.fromRGB(200, 50, 50))
 local ZoomBtn  = CreateTopBtn("+", -46, Color3.fromRGB(50, 130, 200))
-local HideBtn  = CreateTopBtn("-", -82, Color3.fromRGB(100, 100, 115)
+local HideBtn  = CreateTopBtn("-", -82, Color3.fromRGB(100, 100, 115))
+
+-----------------------------------------
+-- 3. HỆ THỐNG TAB
+-----------------------------------------
 local TabSidebar = New("ScrollingFrame", {
 	Name = "TabSidebar",
 	BorderSizePixel = 0,
@@ -266,6 +307,9 @@ local ContentContainer = New("Frame", {
 }, Background)
 New("UICorner", { CornerRadius = UDim.new(0, 8) }, ContentContainer)
 
+-----------------------------------------
+-- 4. SANG FLY
+-----------------------------------------
 local SangFly = {
 	gui = nil, flying = false, up = false, down = false,
 	speed = 1, bv = nil, bg = nil, flyConn = nil, dragConn = nil,
@@ -437,7 +481,10 @@ end
 
 local Hx = {} -- bảng chứa các hàm / biến tính năng (tránh vượt giới hạn 200 biến local của Luau)
 
-
+-----------------------------------------
+-- 5. HỒI SINH + TÍNH NĂNG NHÂN VẬT
+-----------------------------------------
+-- Các hàm đăng ký ở đây sẽ chạy lại 1 giây sau mỗi lần hồi sinh
 Hx.RespawnHooks = {}
 function Hx.OnRespawn(fn) table.insert(Hx.RespawnHooks, fn) end
 Maid.add(LocalPlayer.CharacterAdded:Connect(function()
@@ -640,7 +687,12 @@ Hx.ShaderPresets = {
 	  tint = Color3.fromRGB(255, 255, 255), saturation = 0.8, contrast = 0.2, bloom = 0.3, rays = 0.1 },
 	{ name = "Sương Mù Buổi Sáng", brightness = 2, clock = 7, ambient = Color3.fromRGB(150, 150, 160),
 	  tint = Color3.fromRGB(230, 240, 255), saturation = -0.05, contrast = 0.05, bloom = 0.3, rays = 0.2,
-	  fogEnd = 400, fogColor = Color3.fromRGB(200, 210, 225) 
+	  fogEnd = 400, fogColor = Color3.fromRGB(200, 210, 225) },
+}
+
+-----------------------------------------
+-- 7. VISUAL: LỬA, AURA, SKYBOX, DECAL, TRAIL, CẦU VỒNG, ESP, AVATAR
+-----------------------------------------
 Hx.SparkleTex = "rbxasset://textures/particles/sparkles_main.dds"
 Hx.Visual = { fire = false, aura = nil, sky = false, decal = false }
 Hx.visualFires = {}
@@ -3072,4 +3124,4 @@ end
 
 function Hx.SetSparkles(on)
 	local r = Hx.GetRoot()
-	Hx.More.Obj("sparkles", on and r and New("Sparkles", { Name = "SSS_Sparkles", SparkleColor = Color3.fromRGB(2
+	Hx.More.Obj("sparkles", on and r and New("Sparkles", { Name = "SSS_Sparkles", S
